@@ -3,91 +3,330 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Review Sentiment Analysis</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentiment Analysis</title>
     <style>
-        /* CSS styles here */
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --surface: rgba(255, 255, 255, 0.96);
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border: #e2e8f0;
+            --positive-bg: #ecfdf5;
+            --positive-border: #a7f3d0;
+            --positive-text: #047857;
+            --negative-bg: #fef2f2;
+            --negative-border: #fecaca;
+            --negative-text: #b91c1c;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            background-image: url('/static/background-color.jpg');
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            background-attachment: fixed;
-            height: 100vh;
+            background:
+                linear-gradient(135deg, rgba(15, 23, 42, 0.62), rgba(30, 41, 59, 0.52)),
+                url('/static/background-color.jpg') center / cover no-repeat fixed;
+            min-height: 100vh;
             margin: 0;
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 0;
+            padding: 24px 16px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+            color: var(--text-main);
         }
 
         .container {
-            background: rgb(165, 162, 167);
-            padding: 40px;
-            border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            background: var(--surface);
+            backdrop-filter: blur(12px);
+            padding: 36px 32px;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+            width: 100%;
+            max-width: 600px;
+            text-align: left;
+        }
+
+        .header {
             text-align: center;
-            margin: auto;
+            margin-bottom: 24px;
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--primary);
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 30px;
+            font-weight: 750;
+            letter-spacing: -0.02em;
+            color: var(--text-main);
+        }
+
+        .subtitle {
+            margin: 0;
+            font-size: 15px;
+            color: var(--text-muted);
+            line-height: 1.55;
+        }
+
+        .field-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .char-count {
+            font-weight: 500;
+            color: #64748b;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 15px;
+            line-height: 1.5;
+            color: var(--text-main);
+            background: #ffffff;
+            resize: vertical;
+            min-height: 136px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        textarea::placeholder {
+            color: #94a3b8;
+        }
+
+        textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+        }
+
+        .examples {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .examples-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+        }
+
+        .chip {
+            padding: 5px 11px;
+            font-size: 12px;
+            font-weight: 500;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+        }
+
+        .chip:hover {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+            color: var(--primary);
+        }
+
+        .actions {
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 12px;
+        }
+
+        button.btn-primary,
+        button.btn-secondary {
+            padding: 12px 22px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s, box-shadow 0.2s;
+        }
+
+        button.btn-primary:active,
+        button.btn-secondary:active {
+            transform: scale(0.985);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: #f1f5f9;
+            color: #334155;
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background-color: #e2e8f0;
         }
 
         .result {
-            font-size: 24px;
-            font-weight: bold;
-            margin-top: 20px;
-            display: none; /* Ensures the result is not displayed initially */
+            margin-top: 24px;
+            padding: 16px 20px;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: 700;
+            text-align: center;
+            display: none;
+            animation: fadeIn 0.25s ease-out;
         }
 
         .positive {
-            color: green;
+            color: var(--positive-text);
+            background-color: var(--positive-bg);
+            border: 1px solid var(--positive-border);
         }
 
         .negative {
-            color: red;
+            color: var(--negative-text);
+            background-color: var(--negative-bg);
+            border: 1px solid var(--negative-border);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(4px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 24px 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .actions {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 
 <body>
-    <div class="container">
-        <h1></h1>
-        <h1>Bellevue University</h1>
-        <h2>Week 5: Classification Models and Clustering </h2>
-        <h3>5.2 Exercise: Build your own Sentiment Analysis Model</h3>
-        <h4>Movie Review Sentiment Analysis App. </h4>
-        <h4>Author: SAMUEL ABOYE.</h4>
-        <p>Enter a review in the text box below and press "Analyze Sentiment" to find out whether the sentiment is
-            positive or negative.</p>
+    <main class="container">
+        <header class="header">
+            <span class="badge">Text Classifier</span>
+            <h1>Sentiment Analysis</h1>
+            <p class="subtitle">Enter text below and click <strong>Analyze Sentiment</strong> to classify it as positive or negative.</p>
+        </header>
+
         <form method="post" id="analysisForm">
-            <textarea name="review" id="review" rows="4" cols="50" required="required">{{ review_text }}</textarea><br>
-            <button type="submit">Analyze Sentiment</button>
-            <button type="button" onclick="clearResult()">Clear</button>
+            <div class="field-header">
+                <label for="review">Your Text</label>
+                <span id="charCount" class="char-count">0 characters</span>
+            </div>
+            <textarea name="review" id="review" rows="5" placeholder="Type or paste your text here..." required>{{ review_text }}</textarea>
+
+            <div class="examples">
+                <span class="examples-label">Try an example:</span>
+                <button type="button" class="chip" onclick="fillExample('This was great, well made, and one of the best I have ever seen.')">Positive sample</button>
+                <button type="button" class="chip" onclick="fillExample('This was the worst experience, completely bad and poor quality.')">Negative sample</button>
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn-primary">Analyze Sentiment</button>
+                <button type="button" class="btn-secondary" onclick="clearResult()">Clear</button>
+            </div>
         </form>
-        <!-- Result display area -->
+
         {% if prediction %}
-        <div id="result" class="result {{ 'positive' if prediction == 'Positive' else 'negative' }}">
+        <div id="result" class="result {{ 'positive' if prediction == 'Positive' else 'negative' }}" role="status" aria-live="polite">
             {{ '😊 Positive' if prediction == 'Positive' else '😞 Negative' }}
         </div>
         {% endif %}
-    </div>
+    </main>
 
     <script>
-        // JavaScript to clear the result
+        function updateCharCount() {
+            var reviewTextarea = document.getElementById('review');
+            var charCount = document.getElementById('charCount');
+            if (reviewTextarea && charCount) {
+                var len = reviewTextarea.value.length;
+                charCount.textContent = len + (len === 1 ? ' character' : ' characters');
+            }
+        }
+
+        function fillExample(text) {
+            var reviewTextarea = document.getElementById('review');
+            if (reviewTextarea) {
+                reviewTextarea.value = text;
+                reviewTextarea.focus();
+                updateCharCount();
+            }
+        }
+
         function clearResult() {
             var resultDiv = document.getElementById('result');
             var reviewTextarea = document.getElementById('review');
             if (resultDiv) {
-                resultDiv.style.display = 'none'; 
-                resultDiv.innerHTML = ''; 
+                resultDiv.style.display = 'none';
+                resultDiv.innerHTML = '';
             }
             if (reviewTextarea) {
-                reviewTextarea.value = ''; 
+                reviewTextarea.value = '';
+                reviewTextarea.focus();
             }
+            updateCharCount();
         }
 
         window.onload = function() {
             var resultDiv = document.getElementById('result');
+            var reviewTextarea = document.getElementById('review');
             if (resultDiv && resultDiv.innerHTML.trim() !== '') {
                 resultDiv.style.display = 'block';
             }
+            if (reviewTextarea) {
+                reviewTextarea.addEventListener('input', updateCharCount);
+            }
+            updateCharCount();
         };
     </script>
 </body>

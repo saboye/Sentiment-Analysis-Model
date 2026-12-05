@@ -1,3 +1,8 @@
 nlpenv/
+venv/
 __pycache__/
 __pycache__
+.pytest_cache/
+node_modules/
+playwright-report/
+test-results/
